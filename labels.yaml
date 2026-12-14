@@ -1,6 +1,8 @@
 # Standard issue and pull request labels (COMM-005), created in every active
 # repository. Project-specific labels use an `area/` prefix and are not
-# managed here.
+# managed here. `good first issue` and `help wanted` are not listed: GitHub
+# creates them in every new repository, and the provider cannot take over an
+# existing label.
 feat: {color: "1d76db", description: A new feature}
 fix: {color: "d73a4a", description: Something does not work as documented}
 docs: {color: "0075ca", description: Documentation only}
@@ -12,8 +14,6 @@ ci: {color: "5319e7", description: Continuous integration}
 chore: {color: "ededed", description: Maintenance}
 revert: {color: "e99695", description: Reverts a previous change}
 style: {color: "ededed", description: Formatting, no code change}
-good first issue: {color: "7057ff", description: Good for newcomers}
-help wanted: {color: "008672", description: Extra attention is needed}
 security: {color: "b60205", description: Security hardening; vulnerabilities go through private reporting}
 dependencies: {color: "0366d6", description: Dependency update}
 conformance: {color: "0e8a16", description: Conformance with the Cadoles standards}

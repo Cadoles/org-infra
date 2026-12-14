@@ -38,7 +38,6 @@ repositories:
     maturity: experimental
     visibility: public
     topics: [opentofu]
-    required_approvals: 1
 
   actions:
     description: Shared GitHub Actions workflows of the Cadoles organization.

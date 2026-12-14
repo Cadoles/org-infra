@@ -40,9 +40,10 @@ jobs:
 
       - run: make lint test build
 
-  # Read-only: uses the reader GitHub App.
+  # Read-only: uses the reader GitHub App. GitHub hides ruleset bypass actors
+  # and merge settings from it, so these always show as changes.
   plan:
-    if: github.event_name != 'push'
+    if: github.event_name == 'pull_request'
     needs: lint
     runs-on: ubuntu-latest
     env:
@@ -91,16 +92,54 @@ jobs:
           # 0: no changes, 2: changes, anything else: error.
           if [ "$code" = 1 ]; then exit 1; fi
 
-      - if: github.event_name == 'pull_request'
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file plan.md --edit-last --create-if-none
 
-      - if: github.event_name == 'schedule' && steps.plan.outputs.exitcode == '2'
+  # Drift detection (ORG-001) needs the org-infra App, which sees every
+  # setting; it only plans.
+  drift:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: lint
+    runs-on: ubuntu-latest
+    environment: apply
+    env:
+      TF_VAR_org_infra_app_id: ${{ vars.ORG_INFRA_APP_ID }}
+      TF_VAR_state_passphrase: ${{ secrets.STATE_PASSPHRASE }}
+      TF_VAR_billing_email: ${{ secrets.BILLING_EMAIL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_wrapper: false
+
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.ORG_INFRA_APP_CLIENT_ID }}
+          private-key: ${{ secrets.ORG_INFRA_APP_PRIVATE_KEY }}
+          owner: Cadoles
+
+      - run: tofu init
+        working-directory: tofu
+
+      - working-directory: tofu
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
         run: |
-          echo "::error::Drift: the organization differs from org-infra. See the plan above."
-          exit 1
+          set +e
+          tofu plan -no-color -lock=false -detailed-exitcode
+          code=$?
+          set -e
+          if [ "$code" = 2 ]; then
+            echo "::error::Drift: the organization differs from org-infra. See the plan above."
+          fi
+          exit "$code"
 
   apply:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
