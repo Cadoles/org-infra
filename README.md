@@ -75,13 +75,13 @@ yet: it is enabled for all repositories in the organization settings.
 ### Workflow and credentials
 
 The [`tofu` workflow](.github/workflows/tofu.yml) lints and validates every
-change, plans on pull requests and every Monday to detect drift, and applies
-on `main`. It authenticates with two GitHub Apps owned by the organization
+change, plans on pull requests, plans every Monday to detect drift, and
+applies on `main`. It authenticates with two GitHub Apps owned by the organization
 ([ORG-006](https://cadoles.github.io/standards/rules/organization/#org-006)):
 
 | App | Permissions | Used by |
 |---|---|---|
-| org-infra | Write on what is listed below | `apply` job, in the `apply` environment restricted to `main` |
+| org-infra | Write on what is listed below | `apply` and `drift` jobs, in the `apply` environment restricted to `main` |
 | org-infra reader | Read on the same, except Contents | `plan` job |
 
 Permissions, both Apps installed on all repositories:
@@ -100,6 +100,13 @@ Permissions, both Apps installed on all repositories:
 | `ORG_INFRA_READER_PRIVATE_KEY` | Secret | Repository |
 | `STATE_PASSPHRASE` | Secret | Repository |
 | `BILLING_EMAIL` | Secret | Repository |
+
+GitHub hides ruleset bypass actors and merge settings from the reader App,
+so the plan of a pull request always shows them as changes: a
+`bypass_actors` block added to every ruleset, and `allow_squash_merge`,
+`allow_update_branch` and `delete_branch_on_merge` on every repository. The
+drift detection runs with the org-infra App, in the `apply` environment, and
+sees them.
 
 The apply commits the encrypted state to `state/` through the GitHub API, as
 the org-infra App, which is the only actor allowed to bypass the rulesets.
