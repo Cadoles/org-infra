@@ -1,0 +1,12 @@
+# Organization members (ORG-004). Owners are organization admins; everyone
+# listed here is in the developers team, with write access to every active
+# repository.
+owners:
+  - afornerot
+  - Bornholm
+  - scottbass3
+members:
+  - Obimka
+  - Padiwa
+  - Pikapowner
+  - RudyMCh

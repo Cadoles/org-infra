@@ -1,0 +1,150 @@
+name: tofu
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    # The apply job commits the state; that commit must not start a new run.
+    paths-ignore: ["state/**"]
+  schedule:
+    # Weekly drift detection (ORG-001).
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TF_IN_AUTOMATION: "1"
+  TF_INPUT: "0"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_wrapper: false
+
+      - run: pip install -r requirements.txt
+
+      - run: make lint test build
+
+  # Read-only: uses the reader GitHub App.
+  plan:
+    if: github.event_name != 'push'
+    needs: lint
+    runs-on: ubuntu-latest
+    env:
+      TF_VAR_org_infra_app_id: ${{ vars.ORG_INFRA_APP_ID }}
+      TF_VAR_state_passphrase: ${{ secrets.STATE_PASSPHRASE }}
+      TF_VAR_billing_email: ${{ secrets.BILLING_EMAIL }}
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_wrapper: false
+
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.ORG_INFRA_READER_CLIENT_ID }}
+          private-key: ${{ secrets.ORG_INFRA_READER_PRIVATE_KEY }}
+          owner: Cadoles
+
+      - run: tofu init
+        working-directory: tofu
+
+      - id: plan
+        working-directory: tofu
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set +e
+          tofu plan -no-color -lock=false -detailed-exitcode > ../plan.txt 2>&1
+          code=$?
+          set -e
+          cat ../plan.txt
+          echo "exitcode=$code" >> "$GITHUB_OUTPUT"
+          {
+            echo '```text'
+            tail -c 60000 ../plan.txt
+            echo '```'
+          } > ../plan.md
+          cat ../plan.md >> "$GITHUB_STEP_SUMMARY"
+          # 0: no changes, 2: changes, anything else: error.
+          if [ "$code" = 1 ]; then exit 1; fi
+
+      - if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file plan.md --edit-last --create-if-none
+
+      - if: github.event_name == 'schedule' && steps.plan.outputs.exitcode == '2'
+        run: |
+          echo "::error::Drift: the organization differs from org-infra. See the plan above."
+          exit 1
+
+  apply:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: lint
+    runs-on: ubuntu-latest
+    # The apply environment only deploys from main and holds the key of the
+    # org-infra GitHub App.
+    environment: apply
+    env:
+      TF_VAR_org_infra_app_id: ${{ vars.ORG_INFRA_APP_ID }}
+      TF_VAR_state_passphrase: ${{ secrets.STATE_PASSPHRASE }}
+      TF_VAR_billing_email: ${{ secrets.BILLING_EMAIL }}
+    # No state lock: applies run one at a time and never get cancelled.
+    concurrency:
+      group: org-infra-apply
+      cancel-in-progress: false
+    steps:
+      # The latest main, so that the state includes the previous apply.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_wrapper: false
+
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.ORG_INFRA_APP_CLIENT_ID }}
+          private-key: ${{ secrets.ORG_INFRA_APP_PRIVATE_KEY }}
+          owner: Cadoles
+
+      - run: tofu init
+        working-directory: tofu
+
+      - working-directory: tofu
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
+        run: tofu apply -no-color -auto-approve -lock=false
+
+      # Runs even when the apply fails halfway, to keep what was applied.
+      - if: always()
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: scripts/commit-state.sh

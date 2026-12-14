@@ -1,0 +1,20 @@
+# Standard issue and pull request labels (COMM-005), created in every active
+# repository. Project-specific labels use an `area/` prefix and are not
+# managed here.
+feat: {color: "1d76db", description: A new feature}
+fix: {color: "d73a4a", description: Something does not work as documented}
+docs: {color: "0075ca", description: Documentation only}
+refactor: {color: "c5def5", description: Code change that neither fixes a bug nor adds a feature}
+perf: {color: "fbca04", description: Performance improvement}
+test: {color: "bfd4f2", description: Tests only}
+build: {color: "5319e7", description: Build system or dependencies}
+ci: {color: "5319e7", description: Continuous integration}
+chore: {color: "ededed", description: Maintenance}
+revert: {color: "e99695", description: Reverts a previous change}
+style: {color: "ededed", description: Formatting, no code change}
+good first issue: {color: "7057ff", description: Good for newcomers}
+help wanted: {color: "008672", description: Extra attention is needed}
+security: {color: "b60205", description: Security hardening; vulnerabilities go through private reporting}
+dependencies: {color: "0366d6", description: Dependency update}
+conformance: {color: "0e8a16", description: Conformance with the Cadoles standards}
+breaking: {color: "b60205", description: Breaking change}

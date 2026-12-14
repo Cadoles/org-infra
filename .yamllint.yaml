@@ -1,0 +1,16 @@
+# Shared yamllint configuration (DEV-009).
+extends: default
+
+ignore-from-file: .gitignore
+
+rules:
+  comments:
+    # Actions pinned to a commit SHA carry the version as `@<sha> # v1.2.3`.
+    min-spaces-from-content: 1
+  # GitHub Actions workflows and most tools do not use document markers.
+  document-start: disable
+  line-length:
+    max: 120
+  truthy:
+    # GitHub Actions uses `on:` as a key.
+    check-keys: false

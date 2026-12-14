@@ -1,0 +1,64 @@
+variable "name" {
+  type = string
+}
+
+variable "description" {
+  type = string
+}
+
+variable "type" {
+  type = string
+}
+
+variable "maturity" {
+  type     = string
+  nullable = true
+}
+
+variable "visibility" {
+  type = string
+
+  validation {
+    condition     = contains(["public", "private"], var.visibility)
+    error_message = "Visibility is public or private."
+  }
+}
+
+variable "topics" {
+  type = list(string)
+}
+
+variable "homepage" {
+  type     = string
+  nullable = true
+}
+
+variable "pages" {
+  description = "A workflow publishes GitHub Pages."
+  type        = bool
+}
+
+variable "template" {
+  description = "owner/name of the template of a new repository."
+  type        = string
+  nullable    = true
+}
+
+variable "required_approvals" {
+  type = number
+}
+
+variable "labels" {
+  type = map(object({
+    color       = string
+    description = string
+  }))
+}
+
+variable "developers_team" {
+  type = string
+}
+
+variable "org_infra_app_id" {
+  type = number
+}
