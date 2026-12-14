@@ -78,7 +78,7 @@ repositories:
     type: library
     maturity: experimental
     visibility: public
-    maintainers: [bornholm, padiwa]
+    maintainers: [bornholm]
     topics: [go, xolo]
     homepage: https://cadoles.github.io/xolo-plugin-deviance-guard/
     pages: true
