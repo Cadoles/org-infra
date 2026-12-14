@@ -11,8 +11,8 @@ organization: every change here has effects outside this repository.
 - `repositories.yaml`, `members.yaml`, `labels.yaml`: the data most changes
   touch.
 - `tofu/`: root module. `organization.tf` (settings, Actions policy, custom
-  properties), `members.tf`, `repositories.tf`, `imports.tf` (one-time
-  imports of existing resources).
+  properties), `members.tf`, `repositories.tf`. One-time imports of
+  existing resources go in `imports.tf`, removed once applied.
 - `tofu/modules/repository/`: everything applied to one repository,
   rulesets included.
 - `state/`: encrypted state, written by the `apply` job only.
