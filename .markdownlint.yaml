@@ -1,0 +1,16 @@
+# Shared markdownlint configuration (DOC-004).
+default: true
+
+# Line length does not change rendering, and long links cannot be wrapped.
+MD013: false
+
+# Elements Markdown has no syntax for.
+MD033:
+  allowed_elements: [a, br, details, summary, img, picture, source, sub, sup, kbd]
+
+# CLAUDE.md starts with `@AGENTS.md` (AI-002), and templates start with a
+# section heading.
+MD041: false
+
+# Table pipe alignment is a matter of taste.
+MD060: false

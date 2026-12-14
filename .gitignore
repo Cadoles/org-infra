@@ -1,0 +1,14 @@
+# OpenTofu
+.terraform/
+*.tfplan
+plan.txt
+plan.md
+
+# Personal agent configuration (AI-004)
+CLAUDE.local.md
+.claude/
+.cursor/
+.gemini/
+.codex/
+.vscode/mcp.json
+.mcp.json

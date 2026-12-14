@@ -1,0 +1,124 @@
+# Repositories of the organization (ORG-002, GEN-005).
+#
+# Each key is a repository name. Fields:
+#   description  one sentence (REPO-002)
+#   type         profile type from Cadoles/standards profiles.yaml
+#   maturity     experimental, stable or maintenance
+#   visibility   public or private; a new repository starts private
+#   topics       extra topics; the type is added automatically (REPO-002)
+#   homepage     optional URL, for example the documentation site
+#   pages        true when a workflow publishes GitHub Pages
+#   template     owner/name of the template, for a new repository only
+#   origin       URL of the forge a repository was imported from (REPO-012)
+#   required_approvals  approvals required on pull requests, 0 by default
+#
+# To archive a repository, add a notice at the top of its README (REPO-011),
+# then move it to `archived_repositories` with a `moved` block in
+# tofu/repositories.tf.
+repositories:
+  .github:
+    description: Default community health files of the Cadoles organization.
+    type: docs
+    maturity: stable
+    visibility: public
+    topics: [community]
+
+  standards:
+    description: Engineering standards of the Cadoles organization, in a machine-readable form.
+    type: tooling
+    maturity: experimental
+    visibility: public
+    topics: [python, standards]
+    homepage: https://cadoles.github.io/standards/
+    pages: true
+
+  org-infra:
+    description: Settings, members and repositories of the Cadoles organization, managed with OpenTofu.
+    type: tooling
+    maturity: experimental
+    visibility: public
+    topics: [opentofu]
+    required_approvals: 1
+
+  actions:
+    description: Shared GitHub Actions workflows of the Cadoles organization.
+    type: tooling
+    maturity: experimental
+    visibility: private
+    topics: [github-actions]
+
+  agent-skills:
+    description: Shared AI agent skills of the Cadoles organization.
+    type: tooling
+    maturity: experimental
+    visibility: private
+    topics: [agent-skills]
+
+  template-go:
+    description: Template for new Go projects of the Cadoles organization.
+    type: template
+    maturity: experimental
+    visibility: private
+    topics: [go]
+
+  zensical-theme:
+    description: Cadoles theme for Zensical documentation sites.
+    type: library
+    maturity: experimental
+    visibility: public
+    topics: [python, zensical]
+
+  xolo-plugin-deviance-guard:
+    description: A Xolo plugin that estimates whether a request tries to hijack the assistant.
+    type: library
+    maturity: experimental
+    visibility: public
+    topics: [go, xolo]
+    homepage: https://cadoles.github.io/xolo-plugin-deviance-guard/
+    pages: true
+
+  hydra-sql-go:
+    description: Stateless Ory Hydra login app that authenticates users against a SQL database.
+    type: service
+    maturity: experimental
+    visibility: public
+    topics: [go, ory-hydra, oidc]
+
+  hydra-dispatcher-go:
+    description: Ory Hydra login app that chains other login apps into multi-step sign-in flows.
+    type: service
+    maturity: experimental
+    visibility: public
+    topics: [go, ory-hydra, oidc]
+
+  hydra-oidc-go:
+    description: Stateless Ory Hydra login app that bridges to an upstream OIDC provider.
+    type: service
+    maturity: experimental
+    visibility: public
+    topics: [go, ory-hydra, oidc]
+
+  arkhitekton:
+    description: Manage multiple projects lifecycle from a user friendly UI.
+    type: service
+    maturity: experimental
+    visibility: public
+    topics: [go, continuous-delivery, continuous-integration, k8s, tekton]
+
+
+# Archived repositories: read-only and outside the scope of conformance.
+# Only their archived status is managed.
+archived_repositories:
+  - BeSimpleSoap
+  - CaptchaBundle
+  - btgrid
+  - ckeditor-custom-dictionnary
+  - covoiturage-libre
+  - extractor
+  - goca
+  - hydra-maester
+  - openproject-ce
+  - pootle_fs_git
+  - react-native-material-ui
+  - symfony-bundle
+  - werther
