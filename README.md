@@ -82,13 +82,14 @@ on `main`. It authenticates with two GitHub Apps owned by the organization
 | App | Permissions | Used by |
 |---|---|---|
 | org-infra | Write on what is listed below | `apply` job, in the `apply` environment restricted to `main` |
-| org-infra reader | Read on the same | `plan` job |
+| org-infra reader | Read on the same, except Contents | `plan` job |
 
-Permissions, installed on all repositories:
+Permissions, both Apps installed on all repositories:
 
-- Organization: Administration, Members, Custom properties (admin).
-- Repository: Administration, Contents, Custom properties, Issues, Pages,
-  Metadata (read).
+- Organization: Administration, Members, Custom properties (admin for
+  org-infra).
+- Repository: Administration, Contents (org-infra only, to commit the
+  state), Custom properties, Issues, Pages, Metadata (read).
 
 | Name | Kind | Where |
 |---|---|---|
