@@ -32,7 +32,8 @@ resource "github_repository" "this" {
   allow_update_branch         = true
   allow_auto_merge            = false
 
-  web_commit_signoff_required = true # GIT-006
+  # GIT-006: web commit sign-off is enforced by the organization settings;
+  # GitHub rejects setting it on a repository.
 
   archive_on_destroy = true
 
