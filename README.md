@@ -22,7 +22,7 @@ Most changes only touch the YAML files at the root:
 | [`labels.yaml`](labels.yaml) | Standard labels of every repository. |
 
 Open a pull request: the `tofu` workflow comments the plan on it. Once the
-pull request is approved and merged, the workflow applies it.
+pull request is merged, the workflow applies it.
 
 To check a change locally, install OpenTofu, Python and Node.js, then run:
 
