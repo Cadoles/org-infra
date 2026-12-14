@@ -50,13 +50,6 @@ resource "github_repository" "this" {
     }
   }
 
-  dynamic "pages" {
-    for_each = var.pages ? [1] : []
-    content {
-      build_type = "workflow"
-    }
-  }
-
   # SEC-005: free for public repositories only.
   dynamic "security_and_analysis" {
     for_each = local.public ? [1] : []
@@ -72,7 +65,17 @@ resource "github_repository" "this" {
 
   lifecycle {
     prevent_destroy = true
+    # Pages moved to github_repository_pages: removing the deprecated block
+    # from this resource would disable Pages.
+    ignore_changes = [pages]
   }
+}
+
+resource "github_repository_pages" "this" {
+  count = var.pages ? 1 : 0
+
+  repository = github_repository.this.name
+  build_type = "workflow"
 }
 
 # GEN-005

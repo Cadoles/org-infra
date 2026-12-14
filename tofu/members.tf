@@ -13,7 +13,7 @@ resource "github_team" "developers" {
 }
 
 resource "github_team_members" "developers" {
-  team_id = github_team.developers.id
+  team_slug = github_team.developers.slug
 
   dynamic "members" {
     for_each = local.developers
