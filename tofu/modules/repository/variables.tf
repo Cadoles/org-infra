@@ -44,8 +44,9 @@ variable "template" {
   nullable    = true
 }
 
-variable "required_approvals" {
-  type = number
+variable "maintainers" {
+  description = "GitHub logins, in lowercase."
+  type        = list(string)
 }
 
 variable "labels" {

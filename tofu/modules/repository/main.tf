@@ -8,6 +8,11 @@ terraform {
 
 locals {
   public = var.visibility == "public"
+
+  # REPO-006: approvals on public stable and maintenance repositories; a
+  # repository without maturity is stable.
+  review_required   = local.public && contains(["stable", "maintenance"], coalesce(var.maturity, "stable"))
+  single_maintainer = length(var.maintainers) == 1 ? var.maintainers[0] : null
 }
 
 resource "github_repository" "this" {
@@ -115,4 +120,16 @@ resource "github_issue_label" "standard" {
   name        = each.key
   color       = each.value.color
   description = each.value.description
+}
+
+# REPO-008
+resource "github_repository_file" "codeowners" {
+  count = length(var.maintainers) > 0 ? 1 : 0
+
+  repository          = github_repository.this.name
+  branch              = "main"
+  file                = ".github/CODEOWNERS"
+  content             = "# Managed by Cadoles/org-infra (REPO-008).\n* ${join(" ", formatlist("@%s", var.maintainers))}\n"
+  commit_message      = "chore: update CODEOWNERS from org-infra"
+  overwrite_on_create = true
 }

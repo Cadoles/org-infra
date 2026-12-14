@@ -37,6 +37,8 @@ make lint test
 
 Add an entry to `repositories.yaml` with its `description`, `type`,
 `maturity` and `template`, for example `template: Cadoles/template-go`.
+Add its `maintainers` once the template has created its first commit:
+org-infra writes them to `CODEOWNERS` on `main`.
 Repositories start private
 ([ORG-002](https://cadoles.github.io/standards/rules/organization/#org-002)).
 
@@ -66,8 +68,15 @@ then move it to `archived_repositories`, with a `moved` block from
   [`tofu/organization.tf`](tofu/organization.tf).
 - Memberships and the developers team: [`tofu/members.tf`](tofu/members.tf).
 - For each repository: settings, custom properties, team access, Dependabot,
-  labels, and, for public repositories, secret scanning and the `main` and
-  release tag rulesets: [`tofu/modules/repository/`](tofu/modules/repository/).
+  labels, `CODEOWNERS` from its maintainers, and, for public repositories,
+  secret scanning and three rulesets:
+  [`tofu/modules/repository/`](tofu/modules/repository/).
+  - `integrity` on `main`: signed commits, linear history, no force push or
+    deletion; only the org-infra App bypasses it.
+  - `review` on `main`: pull requests, squash merge, and for stable and
+    maintenance repositories one code owner approval; a single maintainer
+    bypasses it to merge their own pull requests.
+  - `release tags`: `v*` tags cannot be moved or deleted.
 
 Private vulnerability reporting is not supported by the OpenTofu provider
 yet: it is enabled for all repositories in the organization settings.

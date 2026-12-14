@@ -1,11 +1,17 @@
-# Rulesets are free for public repositories only.
+# Rulesets are free for public repositories only. A bypass skips every rule
+# of a ruleset, so integrity and review are two rulesets (REPO-005).
 
-# REPO-005, REPO-006, GIT-003
-resource "github_repository_ruleset" "main" {
+moved {
+  from = github_repository_ruleset.main
+  to   = github_repository_ruleset.integrity
+}
+
+# REPO-005, GIT-003
+resource "github_repository_ruleset" "integrity" {
   count = local.public ? 1 : 0
 
   repository  = github_repository.this.name
-  name        = "main"
+  name        = "integrity"
   target      = "branch"
   enforcement = "active"
 
@@ -27,9 +33,52 @@ resource "github_repository_ruleset" "main" {
     non_fast_forward        = true
     required_linear_history = true
     required_signatures     = true
+  }
+}
 
+data "github_user" "single_maintainer" {
+  count = local.public && local.single_maintainer != null ? 1 : 0
+
+  username = local.single_maintainer
+}
+
+# REPO-005, REPO-006
+resource "github_repository_ruleset" "review" {
+  count = local.public ? 1 : 0
+
+  repository  = github_repository.this.name
+  name        = "review"
+  target      = "branch"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["~DEFAULT_BRANCH"]
+      exclude = []
+    }
+  }
+
+  bypass_actors {
+    actor_type  = "Integration"
+    actor_id    = var.org_infra_app_id
+    bypass_mode = "always"
+  }
+
+  # A single maintainer merges their own pull requests, through a pull
+  # request (REPO-006).
+  dynamic "bypass_actors" {
+    for_each = data.github_user.single_maintainer
+    content {
+      actor_type  = "User"
+      actor_id    = tonumber(bypass_actors.value.id)
+      bypass_mode = "pull_request"
+    }
+  }
+
+  rules {
     pull_request {
-      required_approving_review_count = var.required_approvals
+      required_approving_review_count = local.review_required ? 1 : 0
+      require_code_owner_review       = local.review_required
       dismiss_stale_reviews_on_push   = true
       allowed_merge_methods           = ["squash"]
     }
