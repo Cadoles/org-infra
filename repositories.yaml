@@ -10,7 +10,9 @@
 #   pages        true when a workflow publishes GitHub Pages
 #   template     owner/name of the template, for a new repository only
 #   origin       URL of the forge a repository was imported from (REPO-012)
-#   required_approvals  approvals required on pull requests, 0 by default
+#   maintainers  GitHub logins, written to CODEOWNERS (REPO-008). A single
+#                maintainer may merge their own pull requests (REPO-006).
+#                Left empty until the repository has a first commit.
 #
 # To archive a repository, add a notice at the top of its README (REPO-011),
 # then move it to `archived_repositories` with a `moved` block in
@@ -21,6 +23,7 @@ repositories:
     type: docs
     maturity: stable
     visibility: public
+    maintainers: [scottbass3]
     topics: [community]
 
   standards:
@@ -28,6 +31,7 @@ repositories:
     type: tooling
     maturity: experimental
     visibility: public
+    maintainers: [scottbass3]
     topics: [python, standards]
     homepage: https://cadoles.github.io/standards/
     pages: true
@@ -37,6 +41,7 @@ repositories:
     type: tooling
     maturity: experimental
     visibility: public
+    maintainers: [scottbass3]
     topics: [opentofu]
 
   actions:
@@ -65,6 +70,7 @@ repositories:
     type: library
     maturity: experimental
     visibility: public
+    maintainers: [scottbass3]
     topics: [python, zensical]
 
   xolo-plugin-deviance-guard:
@@ -72,6 +78,7 @@ repositories:
     type: library
     maturity: experimental
     visibility: public
+    maintainers: [bornholm, padiwa]
     topics: [go, xolo]
     homepage: https://cadoles.github.io/xolo-plugin-deviance-guard/
     pages: true
@@ -81,6 +88,7 @@ repositories:
     type: service
     maturity: experimental
     visibility: public
+    maintainers: [rudymch]
     topics: [go, ory-hydra, oidc]
 
   hydra-dispatcher-go:
@@ -88,6 +96,7 @@ repositories:
     type: service
     maturity: experimental
     visibility: public
+    maintainers: [rudymch]
     topics: [go, ory-hydra, oidc]
 
   hydra-oidc-go:
@@ -95,6 +104,7 @@ repositories:
     type: service
     maturity: experimental
     visibility: public
+    maintainers: [rudymch]
     topics: [go, ory-hydra, oidc]
 
   arkhitekton:
@@ -102,6 +112,7 @@ repositories:
     type: service
     maturity: experimental
     visibility: public
+    maintainers: [scottbass3]
     topics: [go, continuous-delivery, continuous-integration, k8s, tekton]
 
 

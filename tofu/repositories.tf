@@ -2,16 +2,16 @@ module "repository" {
   source   = "./modules/repository"
   for_each = local.managed_repositories
 
-  name               = each.key
-  description        = each.value.description
-  type               = each.value.type
-  maturity           = try(each.value.maturity, null)
-  visibility         = try(each.value.visibility, "private")
-  topics             = try(each.value.topics, [])
-  homepage           = try(each.value.homepage, null)
-  pages              = try(each.value.pages, false)
-  template           = try(each.value.template, null)
-  required_approvals = try(each.value.required_approvals, 0)
+  name        = each.key
+  description = each.value.description
+  type        = each.value.type
+  maturity    = try(each.value.maturity, null)
+  visibility  = try(each.value.visibility, "private")
+  topics      = try(each.value.topics, [])
+  homepage    = try(each.value.homepage, null)
+  pages       = try(each.value.pages, false)
+  template    = try(each.value.template, null)
+  maintainers = [for login in try(each.value.maintainers, []) : lower(login)]
 
   labels           = local.labels
   developers_team  = github_team.developers.id
