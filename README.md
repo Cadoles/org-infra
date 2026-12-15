@@ -71,8 +71,9 @@ then move it to `archived_repositories`, with a `moved` block from
   labels, `CODEOWNERS` from its maintainers, and, for public repositories,
   secret scanning and three rulesets:
   [`tofu/modules/repository/`](tofu/modules/repository/).
-  - `integrity` on `main`: signed commits, linear history, no force push or
-    deletion; only the org-infra App bypasses it.
+  - `integrity` on `main`: the GitHub Actions jobs listed in `checks` pass,
+    signed commits, linear history, no force push or deletion; only the
+    org-infra App bypasses it.
   - `review` on `main`: pull requests, squash merge, and for stable and
     maintenance repositories one code owner approval; a single maintainer
     bypasses it to merge their own pull requests.

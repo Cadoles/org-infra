@@ -13,6 +13,8 @@
 #   maintainers  GitHub logins, written to CODEOWNERS (REPO-008). A single
 #                maintainer may merge their own pull requests (REPO-006).
 #                Left empty until the repository has a first commit.
+#   checks       names of the GitHub Actions jobs required on pull requests
+#                to main (CI-002)
 #
 # To archive a repository, add a notice at the top of its README (REPO-011),
 # then move it to `archived_repositories` with a `moved` block in
@@ -24,6 +26,7 @@ repositories:
     maturity: stable
     visibility: public
     maintainers: [scottbass3]
+    checks: [lint]
     topics: [community]
 
   standards:
@@ -32,6 +35,7 @@ repositories:
     maturity: experimental
     visibility: public
     maintainers: [scottbass3]
+    checks: [build]
     topics: [python, standards]
     homepage: https://cadoles.github.io/standards/
     pages: true
@@ -42,6 +46,7 @@ repositories:
     maturity: experimental
     visibility: public
     maintainers: [scottbass3]
+    checks: [lint, plan]
     topics: [opentofu]
 
   actions:
@@ -71,6 +76,7 @@ repositories:
     maturity: experimental
     visibility: public
     maintainers: [scottbass3]
+    checks: [test]
     topics: [python, zensical]
 
   xolo-plugin-deviance-guard:
@@ -79,6 +85,7 @@ repositories:
     maturity: experimental
     visibility: public
     maintainers: [bornholm]
+    checks: [test]
     topics: [go, xolo]
     homepage: https://cadoles.github.io/xolo-plugin-deviance-guard/
     pages: true
@@ -89,6 +96,7 @@ repositories:
     maturity: experimental
     visibility: public
     maintainers: [rudymch]
+    checks: [test]
     topics: [go, ory-hydra, oidc]
 
   hydra-dispatcher-go:
@@ -97,6 +105,7 @@ repositories:
     maturity: experimental
     visibility: public
     maintainers: [rudymch]
+    checks: [test, theme-demo, scalar]
     topics: [go, ory-hydra, oidc]
 
   hydra-oidc-go:
@@ -105,6 +114,7 @@ repositories:
     maturity: experimental
     visibility: public
     maintainers: [rudymch]
+    checks: [test]
     topics: [go, ory-hydra, oidc]
 
   arkhitekton:
@@ -113,6 +123,12 @@ repositories:
     maturity: experimental
     visibility: public
     maintainers: [scottbass3]
+    checks:
+      - Formatting, static analysis and tests
+      - Dependency vulnerabilities
+      - Interface
+      - Manifests rendering and analysis
+      - Image build
     topics: [go, continuous-delivery, continuous-integration, k8s, tekton]
 
 

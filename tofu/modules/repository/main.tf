@@ -13,6 +13,9 @@ locals {
   # repository without maturity is stable.
   review_required   = local.public && contains(["stable", "maintenance"], coalesce(var.maturity, "stable"))
   single_maintainer = length(var.maintainers) == 1 ? var.maintainers[0] : null
+
+  # Only GitHub Actions may report a required check.
+  github_actions_app_id = 15368
 }
 
 resource "github_repository" "this" {

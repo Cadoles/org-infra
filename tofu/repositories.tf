@@ -12,6 +12,7 @@ module "repository" {
   pages       = try(each.value.pages, false)
   template    = try(each.value.template, null)
   maintainers = [for login in try(each.value.maintainers, []) : lower(login)]
+  checks      = try(each.value.checks, [])
 
   labels           = local.labels
   developers_team  = github_team.developers.id

@@ -63,3 +63,8 @@ variable "developers_team" {
 variable "org_infra_app_id" {
   type = number
 }
+
+variable "checks" {
+  description = "GitHub Actions job names required on pull requests to main."
+  type        = list(string)
+}

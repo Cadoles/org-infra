@@ -33,6 +33,22 @@ resource "github_repository_ruleset" "integrity" {
     non_fast_forward        = true
     required_linear_history = true
     required_signatures     = true
+
+    # CI-002
+    dynamic "required_status_checks" {
+      for_each = length(var.checks) > 0 ? [1] : []
+      content {
+        strict_required_status_checks_policy = false
+
+        dynamic "required_check" {
+          for_each = toset(var.checks)
+          content {
+            context        = required_check.value
+            integration_id = local.github_actions_app_id
+          }
+        }
+      }
+    }
   }
 }
 
