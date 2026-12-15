@@ -68,3 +68,8 @@ variable "checks" {
   description = "GitHub Actions job names required on pull requests to main."
   type        = list(string)
 }
+
+variable "release_tags" {
+  description = "Patterns of the release tags, under refs/tags/."
+  type        = list(string)
+}

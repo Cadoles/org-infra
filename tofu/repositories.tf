@@ -14,6 +14,8 @@ module "repository" {
   maintainers = [for login in try(each.value.maintainers, []) : lower(login)]
   checks      = try(each.value.checks, [])
 
+  release_tags = try(each.value.release_tags, ["v*"])
+
   labels           = local.labels
   developers_team  = github_team.developers.id
   org_infra_app_id = var.org_infra_app_id

@@ -13,6 +13,8 @@
 #   maintainers  GitHub logins, written to CODEOWNERS (REPO-008). A single
 #                maintainer may merge their own pull requests (REPO-006).
 #                Left empty until the repository has a first commit.
+#   release_tags patterns of the release tags, under refs/tags/, that cannot
+#                be moved or deleted (REPO-007); v* by default
 #   checks       names of the GitHub Actions jobs required on pull requests
 #                to main (CI-002). Go repositories get theirs with the shared
 #                CI workflow of Cadoles/actions.
@@ -54,7 +56,16 @@ repositories:
     description: Shared GitHub Actions workflows of the Cadoles organization.
     type: tooling
     maturity: experimental
-    visibility: private
+    # Public repositories can only call reusable workflows of public ones.
+    visibility: public
+    maintainers: [scottbass3]
+    # One version line per workflow; major tags such as ci-go/v1 move (CI-003).
+    release_tags: ["*/v*.*.*"]
+    checks:
+      - lint
+      - ci / lint
+      - ci / test
+      - ci / build
     topics: [github-actions]
 
   agent-skills:
