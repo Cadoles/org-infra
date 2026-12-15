@@ -54,7 +54,14 @@ repositories:
     description: Shared GitHub Actions workflows of the Cadoles organization.
     type: tooling
     maturity: experimental
-    visibility: private
+    # Public repositories can only call reusable workflows of public ones.
+    visibility: public
+    maintainers: [scottbass3]
+    checks:
+      - lint
+      - ci / lint
+      - ci / test
+      - ci / build
     topics: [github-actions]
 
   agent-skills:
