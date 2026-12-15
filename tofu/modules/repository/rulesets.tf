@@ -112,7 +112,7 @@ resource "github_repository_ruleset" "tags" {
 
   conditions {
     ref_name {
-      include = ["refs/tags/v*"]
+      include = [for pattern in var.release_tags : "refs/tags/${pattern}"]
       exclude = []
     }
   }
